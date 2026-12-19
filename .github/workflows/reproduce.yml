@@ -1,0 +1,43 @@
+name: Reproduce the split-tunnel IPv6 rule fault
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+
+      - name: Fetch the tested IVPN script and check its SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            https://raw.githubusercontent.com/ivpn/desktop-app/f8b82c6ae8b8a2adc7e6f674b0212bc824d15f54/daemon/References/Linux/etc/splittun.sh \
+            --output splittun.sh
+          printf '%s  %s\n' \
+            '3992704cf9a2accd0a3bf4a9f7e5a15717863cdfa5bcec7abdefa7b0009d0c01' \
+            'splittun.sh' | sha256sum --check --status
+          echo 'splittun.sh matches the SHA-256 of v3.15.15 at f8b82c6ae8b8a2adc7e6f674b0212bc824d15f54'
+
+      - name: Run the two-arm reproduction in a container
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none \
+            --user "$(id -u):$(id -g)" \
+            --volume "$GITHUB_WORKSPACE:/work" \
+            --workdir /work \
+            ubuntu:24.04 \
+            bash ./run-two-arm-reproduction.sh \
+            | tee repro-output.txt
+
+      - name: Assert the expected IPv6 rules
+        shell: bash
+        run: bash ./assert-expected-ipv6-rules.sh repro-output.txt
