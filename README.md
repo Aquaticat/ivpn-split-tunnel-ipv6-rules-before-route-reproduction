@@ -60,5 +60,5 @@ On the tested script the second arm passes, while the first arm writes
 ## Status
 
 Unapproved and non-final.
-This repository is private while its runs and contents are checked.
-The owner of the supporting record decides whether it becomes public.
+Public since 2026-12-19, after two runs failed on the asserting step and every file, commit and author line was read.
+Whether the report it supports is filed with IVPN is a separate decision of the record's owner.
